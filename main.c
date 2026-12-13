@@ -29,9 +29,27 @@ void feed_bytes(UART_Parser *parser,
             /* Re-feed current byte after timeout reset */
             result = parser_feed_byte(parser, byte, timestamp);
 
-            printf("t=%3ums byte=0x%02X -> receiving... (re-fed after reset)\n",
+            printf("t=%3ums byte=0x%02X -> ",
                    (unsigned int)timestamp,
                    byte);
+
+            if (result == FRAME_OK)
+            {
+                printf("FRAME OK CMD=0x%02X LEN=%u\n",
+                       parser->cmd, parser->len);
+            }
+            else if (result == CHECKSUM_ERROR)
+            {
+                printf("CHECKSUM ERROR\n");
+            }
+            else if (result == LENGTH_ERROR)
+            {
+                printf("INVALID LENGTH\n");
+            }
+            else
+            {
+                printf("receiving... (re-fed after reset)\n");
+            }
 
             continue;
         }

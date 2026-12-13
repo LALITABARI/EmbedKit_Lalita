@@ -3,39 +3,53 @@
 
 ## Project Description
 
-This project implements a UART Frame Parser using Embedded C.
+This project implements a UART Frame Parser using Embedded C (C99).
 
-The parser receives UART data byte by byte and identifies valid communication frames using a state machine.
+The parser processes incoming UART data byte by byte and identifies valid communication frames using a finite state machine (FSM).
 
-It supports:
-- UART frame parsing
-- XOR checksum validation
+### Features
+
+- Byte-by-byte UART frame parsing
+- XOR checksum calculation and validation
 - Configurable timeout detection
 - Invalid payload length detection
-- Parser reset and recovery
-- Multiple frame handling
+- Parser reset and recovery mechanism
+- Support for multiple consecutive frames
+- Timeout disable functionality
 
-## Frame Format
+## UART Frame Format
 
-| Field | Size |
-|---|---|
-| SOF | 1 Byte |
-| CMD | 1 Byte |
-| LEN | 1 Byte |
-| PAYLOAD | 0-16 Bytes |
-| CHECKSUM | 1 Byte |
+| Field | Size | Description |
+|---|---|---|
+| SOF | 1 Byte | Start of Frame (0xAA) |
+| CMD | 1 Byte | Command |
+| LEN | 1 Byte | Payload length (0-16) |
+| PAYLOAD | 0-16 Bytes | Data bytes |
+| CHECKSUM | 1 Byte | XOR checksum |
 
-SOF = 0xAA
+**Start of Frame (SOF):** `0xAA`
 
-Checksum = XOR of CMD, LEN and all payload bytes.
+**Checksum Calculation:**
 
-## Parser States
+Checksum = CMD XOR LEN XOR all PAYLOAD bytes
 
-1. WAIT_FOR_SOF
-2. RECEIVE_CMD
-3. RECEIVE_LEN
-4. RECEIVE_PAYLOAD
-5. RECEIVE_CHECKSUM
+Example:
+
+CMD = 0x01  
+LEN = 0x03  
+PAYLOAD = 0x10, 0x20, 0x30
+
+Checksum = 0x01 XOR 0x03 XOR 0x10 XOR 0x20 XOR 0x30 = 0x02
+
+## Parser State Machine
+
+The parser uses the following five states:
+
+1. `WAIT_FOR_SOF` - Waits for the start byte (0xAA).
+2. `RECEIVE_CMD` - Receives the command byte.
+3. `RECEIVE_LEN` - Receives and validates payload length.
+4. `RECEIVE_PAYLOAD` - Receives payload bytes.
+5. `RECEIVE_CHECKSUM` - Validates the checksum.
 
 ## Return Codes
 
@@ -47,11 +61,17 @@ Checksum = XOR of CMD, LEN and all payload bytes.
 | -2 | TIMEOUT_ERROR |
 | -3 | LENGTH_ERROR |
 
-## Project Files
+## Project Structure
 
-- uart_parser.h - Constants, structures, states and function declarations.
-- uart_parser.c - UART parser implementation.
-- main.c - Test cases and demonstration.
+```text
+UART_Parser_Assessment/
+|
+|-- uart_parser.h
+|-- uart_parser.c
+|-- main.c
+|-- README.md
+|-- .gitignore
+```
 
 ## Requirements
 
@@ -61,23 +81,27 @@ Checksum = XOR of CMD, LEN and all payload bytes.
 
 ## Compilation
 
-Run the following command:
+Compile the project using:
 
+```bash
 gcc -Wall -std=c99 main.c uart_parser.c -o uart_parser.exe
+```
 
 ## Execution
 
 On Windows PowerShell:
 
+```powershell
 .\uart_parser.exe
+```
 
 ## Test Cases
 
-1. Valid UART frame
-2. Timeout detection and recovery
-3. Two valid frames back-to-back
-4. Timeout disabled
+1. Valid UART frame reception.
+2. Timeout detection and parser recovery.
+3. Reception of two valid frames back-to-back.
+4. Timeout disabled functionality and checksum error handling.
 
 ## Author
 
-Lalita Bari
+**Lalita Bari**
